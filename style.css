@@ -1,0 +1,1298 @@
+/* Core application variables for colors and responsive metrics. */
+:root {
+    --accent-red: #ef4444;
+    --accent-orange: #f97316;
+    --accent-yellow: #eab308;
+    --accent-green: #22c55e;
+    --accent-blue: #3b82f6;
+    --accent-indigo: #6366f1;
+    --accent-violet: #8b5cf6;
+    
+    --sidebar-width-expanded: 260px;
+    --sidebar-width-collapsed: 72px;
+    --inspector-width: 360px;
+    
+    --transition-speed: 250ms;
+    --transition-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+    
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Palette configuration for the dark theme. */
+[data-theme="dark"] {
+    --bg-base: #0f0f11;
+    --bg-surface: #18181b;
+    --bg-elevated: #27272a;
+    --text-main: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --border: #3f3f46;
+    --shadow: rgba(0, 0, 0, 0.5);
+}
+
+/* Palette configuration for the light theme. */
+[data-theme="light"] {
+    --bg-base: #f4f4f5;
+    --bg-surface: #ffffff;
+    --bg-elevated: #e4e4e7;
+    --text-main: #18181b;
+    --text-muted: #52525b;
+    --border: #d4d4d8;
+    --shadow: rgba(0, 0, 0, 0.1);
+}
+
+/* Dynamic assignment of the current accent color. */
+[data-accent="red"] { --accent: var(--accent-red); }
+[data-accent="orange"] { --accent: var(--accent-orange); }
+[data-accent="yellow"] { --accent: var(--accent-yellow); }
+[data-accent="green"] { --accent: var(--accent-green); }
+[data-accent="blue"] { --accent: var(--accent-blue); }
+[data-accent="indigo"] { --accent: var(--accent-indigo); }
+[data-accent="violet"] { --accent: var(--accent-violet); }
+
+/* Universal box-sizing reset for consistent layout calculations. */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Base document styles to prevent overflow and set main fonts. */
+body {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    overflow: hidden;
+    line-height: 1.5;
+    width: 100%;
+}
+
+/* Prevent horizontal scroll layout breaks on the root element. */
+html {
+    width: 100%;
+    overflow-x: hidden;
+}
+
+/* Primary application flex container to span the viewport. */
+#app {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+}
+
+/* Mobile-only darkened overlay to focus the sidebar drawer. */
+#sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 999;
+    transition: opacity 0.3s ease;
+}
+
+/* Utility class to hide the overlay cleanly. */
+#sidebar-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Left sidebar panel holding primary navigation features. */
+#sidebar {
+    background-color: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    transition: width var(--transition-speed) var(--transition-ease), transform var(--transition-speed) var(--transition-ease);
+    z-index: 1000;
+    overflow-x: hidden;
+}
+
+/* Standard dimensions for the uncollapsed sidebar state. */
+#sidebar.expanded {
+    width: var(--sidebar-width-expanded);
+}
+
+/* Condensed dimensions for the collapsed sidebar state. */
+#sidebar.collapsed {
+    width: var(--sidebar-width-collapsed);
+}
+
+/* Top header area within the sidebar. */
+.sidebar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    height: 72px;
+}
+
+/* Realign the sidebar header content when collapsed. */
+#sidebar.collapsed .sidebar-top {
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 20px 0;
+    height: auto;
+    gap: 16px;
+}
+
+/* Application branding container. */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--accent);
+}
+
+/* Ensure the brand logo scales correctly. */
+.brand svg {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+}
+
+/* Hide branding text to save space in the collapsed state. */
+#sidebar.collapsed .brand-text {
+    display: none;
+}
+
+/* Shared styling for simple icon-based buttons. */
+.icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: var(--radius-md);
+    transition: all 150ms ease;
+}
+
+/* Highlight icon buttons on mouse hover. */
+.icon-btn:hover {
+    color: var(--text-main);
+    background-color: var(--bg-elevated);
+}
+
+/* Normalize icon sizing within buttons. */
+.icon-btn svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Conditionally display collapse or expand icons based on sidebar state. */
+#sidebar.expanded .expand-icon,
+#sidebar.collapsed .collapse-icon {
+    display: none;
+}
+
+/* Center the toggle button perfectly when the sidebar is collapsed. */
+#sidebar.collapsed #toggle-sidebar {
+    margin: 0;
+}
+
+/* Scrollable container for the main menu links. */
+.sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    scrollbar-width: none;
+}
+
+/* Hide scrollbars visually to keep the UI clean. */
+.sidebar-nav::-webkit-scrollbar {
+    display: none;
+}
+
+/* Completely hide navigation items if sidebar is collapsed on mobile. */
+#sidebar.collapsed .sidebar-nav {
+    display: none;
+}
+
+/* Spacer blocks for different logical sections of the menu. */
+.nav-section {
+    margin-bottom: 24px;
+}
+
+/* Small uppercase labels for navigation groups. */
+.section-title {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin: 0 10px 8px 10px;
+    letter-spacing: 0.05em;
+    transition: opacity var(--transition-speed);
+}
+
+/* Individual clickable navigation entries. */
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 150ms ease;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+}
+
+/* Enforce rigid sizing for navigation icons. */
+.nav-item svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+/* Subtle background pop when hovering over a menu link. */
+.nav-item:hover {
+    background-color: var(--bg-elevated);
+    color: var(--text-main);
+}
+
+/* Highlight the currently selected navigation page with the accent color. */
+.nav-item.active {
+    background-color: var(--accent);
+    color: #ffffff;
+}
+
+/* Make sure active icons contrast properly with the active background. */
+.nav-item.active svg {
+    color: #ffffff;
+}
+
+/* Center menu icons when text is hidden in the collapsed state. */
+#sidebar.collapsed .nav-item {
+    justify-content: center;
+    padding: 12px;
+}
+
+/* Hide menu labels to save space in the collapsed state. */
+#sidebar.collapsed .nav-text {
+    display: none;
+}
+
+/* Container for settings and theme switches at the bottom. */
+.sidebar-bottom {
+    padding: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: auto;
+}
+
+/* Realign bottom settings to remain visually balanced when collapsed. */
+#sidebar.collapsed .sidebar-bottom {
+    align-items: center;
+    padding: 20px 0;
+}
+
+/* Swap out sun and moon icons automatically based on active theme. */
+[data-theme="dark"] .sun-icon { display: none; }
+[data-theme="light"] .moon-icon { display: none; }
+
+/* Wrapper to align the theme toggle switch nicely. */
+.theme-toggle-container {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+/* Horizontal layout for the accent color picker dots. */
+.accent-colors {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+/* Stack the color dots vertically if the sidebar is collapsed. */
+#sidebar.collapsed .accent-colors {
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Interactive circular buttons for choosing an accent color. */
+.color-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-full);
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 150ms ease;
+    flex-shrink: 0;
+}
+
+/* Create a subtle pop animation when hovering over color choices. */
+.color-dot:hover {
+    transform: scale(1.2);
+}
+
+/* Show an active border ring on the currently selected color dot. */
+.color-dot.active {
+    border-color: var(--text-main);
+    transform: scale(1.1);
+}
+
+/* Primary workspace area containing headers and book grids. */
+#main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Sticky top navigation containing search and network status. */
+.topbar {
+    height: 72px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    background-color: var(--bg-surface);
+    z-index: 10;
+    gap: 16px;
+}
+
+/* Flex wrapper to structure the global search input. */
+.search-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    max-width: 600px;
+}
+
+/* Position context wrapper for the inner search clear button. */
+.search-input-wrapper {
+    position: relative;
+    flex: 1;
+}
+
+/* Deeply styled text input field for looking up books. */
+#search-input {
+    width: 100%;
+    padding: 10px 36px 10px 16px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+/* Accentuate the search input visually when the user clicks it. */
+#search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(var(--accent), 0.2);
+}
+
+/* Action button to instantly erase the current search query. */
+#clear-search {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+}
+
+/* Utility to programmatically hide the clear button. */
+#clear-search.hidden {
+    display: none;
+}
+
+/* Strict dimensions for the clear button SVG. */
+#clear-search svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Colorful circular button to submit search forms. */
+#search-submit {
+    background-color: var(--accent);
+    color: #ffffff;
+    border: none;
+    border-radius: var(--radius-full);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 150ms ease;
+}
+
+/* Gentle scale effect when hovering over the search execution button. */
+#search-submit:hover {
+    transform: scale(1.05);
+}
+
+/* Normalization for the magnifying glass inside the submit button. */
+#search-submit svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Wrapper for text indicating live connection to the book API. */
+.api-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Small colored circle showing current network state. */
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+/* Green dot variant for stable connection states. */
+.status-dot.connected { background: var(--accent-green); }
+
+/* Yellow pulsing dot variant for active network fetching. */
+.status-dot.fetching { background: var(--accent-yellow); animation: pulse 1s infinite; }
+
+/* Red dot variant signifying network or API failures. */
+.status-dot.disconnected { background: var(--accent-red); }
+
+/* Simple keyframe animation to make loading dots blink softly. */
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Custom dropdown menus for inline page sorting controls. */
+.inline-select {
+    background-color: var(--bg-base);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    outline: none;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+/* Focus state for custom select dropdowns. */
+.inline-select:focus {
+    border-color: var(--accent);
+}
+
+/* Text-based utility button often used to clear lists or selections. */
+.btn-clear {
+    background-color: transparent;
+    border: 1px solid var(--border);
+    color: var(--accent-red);
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 150ms ease;
+}
+
+/* Invert the colors of clear buttons on mouse hover. */
+.btn-clear:hover {
+    background-color: var(--accent-red);
+    color: white;
+}
+
+/* Highly scrollable container area dedicated to book views. */
+#view-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px;
+    position: relative;
+}
+
+/* Prominent banner at the top of the home view. */
+.hero-section {
+    background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-surface) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    margin-bottom: 40px;
+    display: flex;
+    gap: 40px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Container to handle sizing and shadow logic for the hero book cover. */
+.hero-cover-wrapper {
+    position: relative;
+    width: 200px;
+    height: 300px;
+    flex-shrink: 0;
+}
+
+/* Large display image for the spotlighted book. */
+.hero-cover {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 10px 30px var(--shadow);
+    object-fit: contain;
+    background-color: var(--bg-elevated);
+}
+
+/* Flexbox column containing text context beside the hero image. */
+.hero-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+}
+
+/* Small uppercase accent text above the hero title. */
+.hero-badge {
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+/* Huge header typography for the hero book title. */
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    line-height: 1.2;
+}
+
+/* Slightly muted text indicating the author of the featured book. */
+.hero-author {
+    font-size: 1.25rem;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+}
+
+/* Brief description or synopsis text for the featured item. */
+.hero-snippet {
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+    max-width: 600px;
+    line-height: 1.6;
+}
+
+/* Container arranging the buttons inside the hero panel. */
+.hero-actions {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+/* Standard button styles for primary and secondary calls to action. */
+.btn {
+    padding: 12px 24px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: transform 150ms ease, box-shadow 150ms ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    justify-content: center;
+}
+
+/* Strongly colored buttons meant to draw immediate user attention. */
+.btn-primary {
+    background-color: var(--accent);
+    color: #ffffff;
+}
+
+/* Added depth effect when hovering on primary buttons. */
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(var(--accent), 0.3);
+}
+
+/* Hollow button variant often used for saving or toggling settings. */
+.btn-action {
+    background: transparent;
+    border: 2px solid var(--border);
+    color: var(--text-muted);
+    transition: all 150ms ease;
+}
+
+/* Enhance hollow button visibility on interaction. */
+.btn-action:hover {
+    border-color: var(--text-main);
+    color: var(--text-main);
+}
+
+/* State styling for hollow buttons once they have been toggled on. */
+.btn-action.active {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Horizontal spacer grouping multiple items into rows. */
+.category-row {
+    margin-bottom: 40px;
+}
+
+/* Wrapper linking a row title with navigation triggers. */
+.row-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Bold label identifying the category of the current content row. */
+.row-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+/* Small interactive text inviting users to load an entire category page. */
+.row-trigger {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Arrow icon sizing to match inline view-all text triggers. */
+.row-trigger svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Horizontal scrolling wrapper containing sequence of book cards. */
+.row-content {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 12px 4px 16px 4px;
+    margin-top: -12px;
+    scrollbar-width: none;
+}
+
+/* Hide scrollbars strictly for horizontal lists to maintain polish. */
+.row-content::-webkit-scrollbar {
+    display: none;
+}
+
+/* Main interactive card representing an individual book entity. */
+.book-card {
+    min-width: 160px;
+    max-width: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 200ms ease;
+}
+
+/* Gentle lifting effect when users hover over any clickable book. */
+.book-card:hover {
+    transform: translateY(-4px);
+}
+
+/* Highlight border outlining a book card when it is actively inspected. */
+.book-card.active .book-cover-container {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent), 0 8px 24px rgba(0,0,0,0.4);
+}
+
+/* Flexible inner container forcing images to respect a consistent aspect ratio. */
+.book-cover-container {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background-color: var(--bg-elevated);
+    border: 2px solid transparent;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* Actual image tag displaying the book's downloaded cover art. */
+.book-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Placeholder graphic box drawn when an API entry lacks a cover. */
+.empty-cover {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--bg-elevated);
+}
+
+/* Hidden control overlaid on book covers to open the full image view. */
+.zoom-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 200ms ease, background 150ms ease;
+    cursor: pointer;
+    z-index: 2;
+}
+
+/* Increase button background opacity for contrast when hovered. */
+.zoom-btn:hover {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+/* Properly size the magnifying glass icon inside the zoom tool. */
+.zoom-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Make the zoom overlay button visible whenever the parent card is hovered. */
+.book-cover-container:hover .zoom-btn,
+.inspector-cover-container:hover .zoom-btn,
+.hero-cover-wrapper:hover .zoom-btn {
+    opacity: 1;
+}
+
+/* Metadata container displaying title and author strings below a cover. */
+.book-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* Strong typography strictly truncating overly long title characters. */
+.book-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Muted typography strictly truncating overly long author names. */
+.book-author {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Flexible masonry-style grid for showing expansive lists of items. */
+.grid-view {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 32px 24px;
+    padding: 12px 4px 16px 4px;
+    margin-top: -12px;
+}
+
+/* Reset width constraints so items can naturally fill the calculated grid area. */
+.grid-view .book-card {
+    min-width: unset;
+    max-width: unset;
+}
+
+/* Shimmering placeholder box used to indicate content is still loading over network. */
+.skeleton {
+    background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--bg-surface) 50%, var(--bg-elevated) 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: var(--radius-sm);
+}
+
+/* Fake image block rendered before actual covers are fully downloaded. */
+.skeleton-cover {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    margin-bottom: 12px;
+}
+
+/* Fake generic text line rendered before title data is retrieved. */
+.skeleton-text {
+    height: 16px;
+    width: 80%;
+    margin-bottom: 8px;
+}
+
+/* Shorter fake text line simulating a secondary property like author. */
+.skeleton-text-short {
+    height: 12px;
+    width: 60%;
+}
+
+/* Smooth background translation to create an endless loading wave effect. */
+@keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* Expanding right panel detailing all context for a selected book entity. */
+#inspector {
+    position: fixed;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--inspector-width);
+    background-color: var(--bg-surface);
+    border-left: 1px solid var(--border);
+    transform: translateX(100%);
+    transition: transform var(--transition-speed) var(--transition-ease);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -10px 0 30px var(--shadow);
+}
+
+/* Slide the inspector cleanly into view by removing the translation transform. */
+#inspector:not(.hidden) {
+    transform: translateX(0);
+}
+
+/* Top bar area for the inspector that holds its close mechanisms. */
+.inspector-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Bold label declaring the panel's purpose. */
+.inspector-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* Inner scrolling area allowing dense data within the sidebar panel. */
+#inspector-content {
+    padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+/* Protective background wrapper holding the large cover inside the inspector. */
+.inspector-cover-container {
+    width: 160px;
+    margin: 0 auto;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 8px 24px var(--shadow);
+    background-color: var(--bg-elevated);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Large artwork image embedded specifically in the details side panel. */
+.inspector-cover {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-sm);
+    object-fit: contain;
+    cursor: pointer;
+}
+
+/* Wrapper centering textual metadata inside the side panel widget. */
+.inspector-details {
+    text-align: center;
+}
+
+/* Large and bold formatting for the fully spelled out book title string. */
+.inspector-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+/* Easily readable author label spaced slightly below the title. */
+.inspector-author {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+}
+
+/* Vertical grouping stack for toggling books inside user collections. */
+.inspector-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Bordered area set aside to load optional external synopsis texts later. */
+.inspector-description {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+}
+
+/* Layout fallback displayed universally when grids fetch zero items. */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text-muted);
+    gap: 16px;
+    padding: 40px;
+}
+
+/* Big faded icon meant to decorate empty page states gracefully. */
+.empty-state svg {
+    width: 64px;
+    height: 64px;
+    opacity: 0.5;
+}
+
+/* Primary heading text shown when user lists possess no elements. */
+.empty-state h2 {
+    font-size: 1.5rem;
+    color: var(--text-main);
+}
+
+/* Small floating contextual notification pop up triggered by application routines. */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-elevated);
+    color: var(--text-main);
+    padding: 14px 28px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 25px var(--shadow);
+    z-index: 9999;
+    font-weight: 600;
+    font-size: 0.95rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 300ms ease;
+}
+
+/* Toggled state pushing the toast cleanly into viewable opacity parameters. */
+.toast.visible {
+    opacity: 1;
+}
+
+/* Helper container aligning bottom-loaded pagination buttons uniformly. */
+.load-more-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+    width: 100%;
+}
+
+/* Cinematic dark modal screen taking over the viewport for reading images. */
+.image-viewer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.9);
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transition: opacity 200ms ease;
+}
+
+/* Utility to programmatically kill the image viewer without removing its node. */
+.image-viewer.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Internal dimension wrapper to enforce healthy padding around large pictures. */
+.viewer-content {
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Sizing logic ensuring cover art never overflows its full-screen constraints. */
+.viewer-content img {
+    max-width: 100%;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+/* Large offset exit button specific to the full screen modal. */
+#close-viewer {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    z-index: 3001;
+}
+
+/* Slightly enhance modal exit button visibility on mouse interaction. */
+#close-viewer:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Class hiding designated structural elements explicitly from desktop displays. */
+.mobile-only {
+    display: none;
+}
+
+/* Sticky interface bar placed strictly at screen bottom for phone routing. */
+#bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    justify-content: space-around;
+    align-items: center;
+    z-index: 1000;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Compressed styling grouping icons and typography for thumb navigation. */
+#bottom-nav .nav-item {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.7rem;
+    padding: 8px;
+    color: var(--text-muted);
+    width: auto;
+}
+
+/* Strip backgrounds and enforce accent text for selected mobile tabs. */
+#bottom-nav .nav-item.active {
+    color: var(--accent);
+    background: transparent;
+}
+
+/* Ensure mobile navigation icon graphics match current accent rules. */
+#bottom-nav .nav-item.active svg {
+    color: var(--accent);
+}
+
+/* Media query boundary enabling complex shifting rules for handheld form factors. */
+@media (max-width: 768px) {
+    /* Expose structural elements created to exclusively serve compact devices. */
+    .mobile-only {
+        display: flex;
+    }
+    
+    /* Reveal the mobile-oriented footer dock. */
+    #bottom-nav {
+        display: flex;
+    }
+    
+    /* Disconnect main sidebar from DOM flow to behave as an overlapping flyout. */
+    #sidebar {
+        position: fixed;
+        height: 100%;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        width: 280px !important;
+        box-shadow: 10px 0 30px var(--shadow);
+        z-index: 1001;
+    }
+    
+    /* Transform operation physically sliding the flyout menu inside boundaries. */
+    #sidebar.expanded {
+        transform: translateX(0);
+    }
+    
+    /* Transform operation burying the flyout offscreen cleanly. */
+    #sidebar.collapsed {
+        transform: translateX(-100%);
+    }
+
+    /* Force link visibility on mobile even if states initially imply collapse. */
+    #sidebar .sidebar-nav {
+        display: block;
+    }
+
+    /* Reconstruct sidebar top area horizontally for standard mobile reading. */
+    #sidebar .sidebar-top {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 20px;
+        height: 72px;
+    }
+
+    /* Restore hidden label strings inside the mobile drawer. */
+    #sidebar .brand-text,
+    #sidebar .nav-text {
+        display: block;
+    }
+
+    /* Adjust padding to fit touch interfaces gracefully within flyouts. */
+    #sidebar .nav-item {
+        justify-content: flex-start;
+        padding: 10px;
+    }
+    
+    /* Shrink upper framework spacing drastically saving primary screen real estate. */
+    .topbar {
+        padding: 0 16px;
+        gap: 12px;
+        height: 64px;
+    }
+    
+    /* Disable layout width maximums strictly on central search modules. */
+    .search-container {
+        max-width: none;
+    }
+    
+    /* Enforce rigid pixel limits blocking automated mobile browser zoom behaviors. */
+    #search-input {
+        font-size: 16px;
+    }
+    
+    /* Totally scrap text API statuses due to horizontal crowding. */
+    #api-status {
+        display: none;
+    }
+    
+    /* Refit the inspector into an expanding bottom sheet sliding up interactively. */
+    #inspector {
+        width: 100%;
+        height: 85vh;
+        top: auto;
+        bottom: 0;
+        border-radius: 20px 20px 0 0;
+        transform: translateY(100%);
+        border-left: none;
+        border-top: 1px solid var(--border);
+    }
+    
+    /* Override transform pushing the sheet upwards covering main pages. */
+    #inspector:not(.hidden) {
+        transform: translateY(0);
+    }
+    
+    /* Modify spotlight banners breaking text and imagery into a vertical column. */
+    .hero-section {
+        flex-direction: column;
+        padding: 24px;
+        gap: 24px;
+        text-align: center;
+    }
+    
+    /* Recalibrate button blocks aligning primary actions tightly in the middle. */
+    .hero-actions {
+        justify-content: center;
+    }
+    
+    /* Bound maximum hero graphics constraining huge scaling problems dynamically. */
+    .hero-cover-wrapper {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 2/3;
+        margin: 0 auto;
+        max-width: 240px;
+    }
+    
+    /* Overhaul grid parameters enabling multi-column thumbnail setups rapidly. */
+    .grid-view {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 24px 16px;
+        padding-bottom: 80px;
+    }
+    
+    /* Halve the padding padding values around entire lists maximizing utility space. */
+    #view-container {
+        padding: 16px;
+    }
+    
+    /* Reset inline headers to flow top-down instead of side-to-side universally. */
+    .row-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    /* Minimize column gaps exclusively inside strictly bounded row elements. */
+    .row-content {
+        gap: 16px;
+    }
+    
+    /* Ensure general cards collapse further accommodating narrow device widths safely. */
+    .book-card {
+        min-width: 110px;
+        max-width: none;
+    }
+    
+    /* Hard code strictly scrolling items ensuring stable lateral carousel physics. */
+    .row-content .book-card {
+        min-width: 130px;
+        max-width: 130px;
+    }
+}
